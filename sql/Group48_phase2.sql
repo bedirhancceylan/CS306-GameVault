@@ -1,0 +1,314 @@
+-- GameVault CS306 Phase 2 - Group 48
+
+CREATE TABLE Users (
+  UID INT NOT NULL,
+  nickname VARCHAR(80) NOT NULL,
+  email VARCHAR(254) NOT NULL,
+  name VARCHAR(200) NOT NULL,
+  password_hash VARCHAR(255) NOT NULL,
+  created_at DATETIME NOT NULL,
+  last_login DATETIME,
+  balance DECIMAL(12,2),
+  PRIMARY KEY (UID),
+  UNIQUE (nickname)
+);
+
+CREATE TABLE Developers (
+  DID INT NOT NULL,
+  name VARCHAR(200) NOT NULL,
+  founded_year SMALLINT NOT NULL,
+  website VARCHAR(500),
+  email VARCHAR(254) NOT NULL,
+  password_hash VARCHAR(255) NOT NULL,
+  created_at DATETIME NOT NULL,
+  description TEXT,
+  PRIMARY KEY (DID),
+  UNIQUE (email)
+);
+
+CREATE TABLE Publishers (
+  PID INT NOT NULL,
+  name VARCHAR(200) NOT NULL,
+  founded_year SMALLINT NOT NULL,
+  website VARCHAR(500),
+  email VARCHAR(254) NOT NULL,
+  password_hash VARCHAR(255) NOT NULL,
+  created_at DATETIME NOT NULL,
+  description TEXT,
+  balance DECIMAL(12,2),
+  revenue DECIMAL(12,2),
+  PRIMARY KEY (PID),
+  UNIQUE (email)
+);
+
+CREATE TABLE Games (
+  GID INT NOT NULL,
+  PID INT NOT NULL,
+  name VARCHAR(200) NOT NULL,
+  price DECIMAL(12,2) NOT NULL,
+  release_date DATE,
+  description TEXT,
+  publish_status VARCHAR(40) NOT NULL,
+  PRIMARY KEY (GID),
+  FOREIGN KEY (PID)
+    REFERENCES Publishers (PID)
+);
+
+CREATE TABLE Genres (
+  genID INT NOT NULL,
+  name VARCHAR(100) NOT NULL,
+  description TEXT,
+  PRIMARY KEY (genID),
+  UNIQUE (name)
+);
+
+CREATE TABLE Communities (
+  CID INT NOT NULL,
+  creator_UID INT NOT NULL,
+  name VARCHAR(200) NOT NULL,
+  description TEXT,
+  PRIMARY KEY (CID),
+  FOREIGN KEY (creator_UID)
+    REFERENCES Users (UID)
+);
+
+CREATE TABLE DLCs (
+  GID INT NOT NULL,
+  DLC_NO INT NOT NULL,
+  name VARCHAR(200) NOT NULL,
+  description TEXT,
+  price DECIMAL(12,2) NOT NULL,
+  release_date DATE,
+  publishstatus VARCHAR(40) NOT NULL,
+  PRIMARY KEY (GID, DLC_NO),
+  FOREIGN KEY (GID)
+    REFERENCES Games (GID)
+    ON DELETE CASCADE
+);
+
+CREATE TABLE Achievement (
+  GID INT NOT NULL,
+  name VARCHAR(200) NOT NULL,
+  description TEXT,
+  difficulty VARCHAR(40),
+  points INT,
+  PRIMARY KEY (GID, name),
+  FOREIGN KEY (GID)
+    REFERENCES Games (GID)
+    ON DELETE CASCADE
+);
+
+CREATE TABLE payment (
+  PMID INT NOT NULL,
+  owner_UID INT NOT NULL,
+  type VARCHAR(40) NOT NULL,
+  provider VARCHAR(80) NOT NULL,
+  last_four_digit CHAR(4) NOT NULL,
+  expiry_date DATE NOT NULL,
+  PRIMARY KEY (PMID),
+  FOREIGN KEY (owner_UID)
+    REFERENCES Users (UID)
+);
+
+CREATE TABLE Messages (
+  MID INT NOT NULL,
+  sender_UID INT NOT NULL,
+  receiver_UID INT NOT NULL,
+  content TEXT NOT NULL,
+  sent_at DATETIME NOT NULL,
+  PRIMARY KEY (MID),
+  FOREIGN KEY (sender_UID)
+    REFERENCES Users (UID),
+  FOREIGN KEY (receiver_UID)
+    REFERENCES Users (UID)
+);
+
+CREATE TABLE Posts (
+  postID INT NOT NULL,
+  author_UID INT,
+  CID INT,
+  title VARCHAR(200) NOT NULL,
+  content TEXT NOT NULL,
+  created_at DATETIME NOT NULL,
+  edited_at DATETIME,
+  PRIMARY KEY (postID),
+  FOREIGN KEY (author_UID)
+    REFERENCES Users (UID),
+  FOREIGN KEY (CID)
+    REFERENCES Communities (CID)
+);
+
+CREATE TABLE Tickets (
+  TID INT NOT NULL,
+  opener_UID INT NOT NULL,
+  subject VARCHAR(200) NOT NULL,
+  description TEXT NOT NULL,
+  status VARCHAR(40) NOT NULL,
+  created_at DATETIME NOT NULL,
+  resolved_at DATETIME,
+  PRIMARY KEY (TID),
+  FOREIGN KEY (opener_UID)
+    REFERENCES Users (UID)
+);
+
+CREATE TABLE Gifts (
+  GiftID INT NOT NULL,
+  sender_UID INT NOT NULL,
+  receiver_UID INT NOT NULL,
+  GID INT NOT NULL,
+  PMID INT,
+  sent_at DATETIME NOT NULL,
+  price_paid DECIMAL(12,2) NOT NULL,
+  PRIMARY KEY (GiftID),
+  FOREIGN KEY (sender_UID)
+    REFERENCES Users (UID),
+  FOREIGN KEY (receiver_UID)
+    REFERENCES Users (UID),
+  FOREIGN KEY (GID)
+    REFERENCES Games (GID),
+  FOREIGN KEY (PMID)
+    REFERENCES payment (PMID)
+);
+
+CREATE TABLE Develops (
+  DID INT NOT NULL,
+  GID INT NOT NULL,
+  PRIMARY KEY (DID, GID),
+  FOREIGN KEY (DID)
+    REFERENCES Developers (DID),
+  FOREIGN KEY (GID)
+    REFERENCES Games (GID)
+);
+
+CREATE TABLE BelongsTo (
+  GID INT NOT NULL,
+  genID INT NOT NULL,
+  PRIMARY KEY (GID, genID),
+  FOREIGN KEY (GID)
+    REFERENCES Games (GID),
+  FOREIGN KEY (genID)
+    REFERENCES Genres (genID)
+);
+
+CREATE TABLE Purchases (
+  UID INT NOT NULL,
+  GID INT NOT NULL,
+  purchase_at DATETIME,
+  price_paid DECIMAL(12,2),
+  total_playtime DECIMAL(12,2),
+  PRIMARY KEY (UID, GID),
+  FOREIGN KEY (UID)
+    REFERENCES Users (UID),
+  FOREIGN KEY (GID)
+    REFERENCES Games (GID)
+);
+
+CREATE TABLE Reviews (
+  UID INT NOT NULL,
+  GID INT NOT NULL,
+  rating DECIMAL(5,2),
+  feedback TEXT,
+  review_date DATETIME,
+  PRIMARY KEY (UID, GID),
+  FOREIGN KEY (UID)
+    REFERENCES Users (UID),
+  FOREIGN KEY (GID)
+    REFERENCES Games (GID)
+);
+
+CREATE TABLE AddsToWishlist (
+  UID INT NOT NULL,
+  GID INT NOT NULL,
+  added_at DATETIME,
+  PRIMARY KEY (UID, GID),
+  FOREIGN KEY (UID)
+    REFERENCES Users (UID),
+  FOREIGN KEY (GID)
+    REFERENCES Games (GID)
+);
+
+CREATE TABLE Unlocks (
+  UID INT NOT NULL,
+  GID INT NOT NULL,
+  name VARCHAR(200) NOT NULL,
+  unlocked_at DATETIME,
+  PRIMARY KEY (UID, GID, name),
+  FOREIGN KEY (UID)
+    REFERENCES Users (UID),
+  FOREIGN KEY (GID, name)
+    REFERENCES Achievement (GID, name)
+);
+
+CREATE TABLE PurchasesDLC (
+  UID INT NOT NULL,
+  GID INT NOT NULL,
+  DLC_NO INT NOT NULL,
+  PRIMARY KEY (UID, GID, DLC_NO),
+  FOREIGN KEY (UID)
+    REFERENCES Users (UID),
+  FOREIGN KEY (GID, DLC_NO)
+    REFERENCES DLCs (GID, DLC_NO)
+);
+
+CREATE TABLE Joins (
+  UID INT NOT NULL,
+  CID INT NOT NULL,
+  role VARCHAR(40),
+  join_date DATETIME,
+  PRIMARY KEY (UID, CID),
+  FOREIGN KEY (UID)
+    REFERENCES Users (UID),
+  FOREIGN KEY (CID)
+    REFERENCES Communities (CID)
+);
+
+CREATE TABLE Discusses (
+  CID INT NOT NULL,
+  GID INT NOT NULL,
+  PRIMARY KEY (CID, GID),
+  FOREIGN KEY (CID)
+    REFERENCES Communities (CID),
+  FOREIGN KEY (GID)
+    REFERENCES Games (GID)
+);
+
+CREATE TABLE Likes (
+  UID INT NOT NULL,
+  postID INT NOT NULL,
+  PRIMARY KEY (UID, postID),
+  FOREIGN KEY (UID)
+    REFERENCES Users (UID),
+  FOREIGN KEY (postID)
+    REFERENCES Posts (postID)
+);
+
+CREATE TABLE FriendsWith (
+  UID1 INT NOT NULL,
+  UID2 INT NOT NULL,
+  start_date DATE,
+  PRIMARY KEY (UID1, UID2),
+  FOREIGN KEY (UID1)
+    REFERENCES Users (UID),
+  FOREIGN KEY (UID2)
+    REFERENCES Users (UID)
+);
+
+CREATE TABLE FollowsDevelopers (
+  UID INT NOT NULL,
+  DID INT NOT NULL,
+  PRIMARY KEY (UID, DID),
+  FOREIGN KEY (UID)
+    REFERENCES Users (UID),
+  FOREIGN KEY (DID)
+    REFERENCES Developers (DID)
+);
+
+CREATE TABLE FollowsPublishers (
+  UID INT NOT NULL,
+  PID INT NOT NULL,
+  PRIMARY KEY (UID, PID),
+  FOREIGN KEY (UID)
+    REFERENCES Users (UID),
+  FOREIGN KEY (PID)
+    REFERENCES Publishers (PID)
+);

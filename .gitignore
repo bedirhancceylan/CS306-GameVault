@@ -1,0 +1,39 @@
+# Local connection settings and secrets
+.local/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.my.cnf
+.mylogin.cnf
+
+# Local database files and exports
+data/
+mysql-data/
+backups/
+*.sql.gz
+*.dump
+*.log
+*.pid
+*.sock
+
+# Editor and document temporary files
+.idea/
+.vscode/
+~$*
+*.tmp
+*.swp
+*.swo
+__pycache__/
+*.pyc
+
+# macOS metadata
+.DS_Store
+._*
+__MACOSX/
+
+# Packaged submissions
+group-48.zip
