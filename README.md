@@ -6,6 +6,96 @@ GameVault models an online game platform with game purchases, downloadable conte
 
 The schema contains 26 tables. It was run on MySQL 9.7.1 and checked against the final ER drawing.
 
+## Part 1: Web Application (MySQL + MongoDB)
+
+A Flask web application that lets users manage GameVault data stored in MySQL and MongoDB.
+
+### Database design (NoSQL component)
+
+MongoDB database: `gamevault`, collection: `comments`.
+
+Users can write comments under community posts. A comment is stored as one document. `postID` refers to a post in the MySQL `Posts` table.
+
+```json
+{
+  "_id": ObjectId("..."),
+  "postID": 3,
+  "username": "shadowfox",
+  "comment": "Great tips, thanks!",
+  "created_at": ISODate("2026-12-01T18:30:00Z")
+}
+```
+
+_(To be completed by the member who implements the Comments page.)_
+
+### Implementation
+
+| Part | Technology |
+| --- | --- |
+| Web interface | HTML and CSS (Flask / Jinja templates) |
+| Backend | Python, Flask |
+| Relational database | MySQL 8.0, connected with `mysql-connector-python` |
+| NoSQL database | MongoDB Community Server, connected with PyMongo |
+
+The browser sends requests to Flask (`app.py`). For the MySQL pages, Flask runs SQL statements (`SELECT`, `INSERT`, `UPDATE`, `DELETE`) on the `gamevault` database, which uses the Phase 2 schema. For the MongoDB page, Flask uses PyMongo (`insert_one`, `find`, `update_one`, `delete_one`) on the `comments` collection. The browser never connects to a database directly.
+
+| Page | URL | Database |
+| --- | --- | --- |
+| Games | `/games` (add, list, search, filter, delete), `/games/edit/<id>` | MySQL |
+| Communities | `/communities` | MySQL |
+| Comments | `/comments` | MongoDB |
+
+### Setup instructions
+
+1. Install Python 3, MySQL Server 8.0 (with MySQL Workbench) and MongoDB Community Server (with MongoDB Compass). MongoDB should run on `mongodb://localhost:27017`.
+
+2. Install the Python libraries from the project folder:
+
+   ```sh
+   python -m pip install -r requirements.txt
+   ```
+
+3. Create the MySQL database. Open MySQL Workbench (or the `mysql` client) from the project folder and run:
+
+   ```sql
+   CREATE DATABASE gamevault;
+   USE gamevault;
+   SOURCE sql/Group48_phase2.sql;
+   SOURCE sql/seed.sql;
+   ```
+
+   In MySQL Workbench you can instead open the two files with *File > Open SQL Script* and run them in this order after `USE gamevault;`. To start again from the beginning, run `DROP DATABASE gamevault;` and repeat this step.
+
+4. Load the MongoDB sample data: _(to be added by the Comments page)_
+
+5. Give the app your MySQL `root` password. It is read from the `MYSQL_PASSWORD` environment variable, so no password is written in the code.
+
+   Windows (PowerShell):
+
+   ```powershell
+   $env:MYSQL_PASSWORD = "your_password"
+   ```
+
+   macOS (Terminal):
+
+   ```sh
+   export MYSQL_PASSWORD="your_password"
+   ```
+
+6. Start the app in the same terminal and open <http://127.0.0.1:5000>:
+
+   ```sh
+   python app.py
+   ```
+
+### Individual contributions
+
+| Member | Page | Database | Work |
+| --- | --- | --- | --- |
+| Alp Pişkin | Games | MySQL | Add, list, search and filter (name, publisher, status, price range), edit and delete games, with input checks and error messages. Also the common app setup (`app.py` connections, `base.html` menu and messages, `style.css` theme) and the sample data for Users, Publishers, Games and Purchases. |
+| _name_ | Communities | MySQL | _(to be completed)_ |
+| _name_ | Comments | MongoDB | _(to be completed)_ |
+
 ## Project files
 
 | File | Purpose |

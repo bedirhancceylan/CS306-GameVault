@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}Games - GameVault{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>Games</h1>
+        <p>Manage the games stored in the MySQL database.</p>
+    </div>
+</div>
+
+<!-- CREATE -->
+<div class="card">
+    <h2>Add a Game</h2>
+
+    <form action="/games/add" method="POST">
+        <div class="form-row">
+            <div>
+                <label>Game ID</label>
+                <input type="number" name="GID" min="1" value="{{ form.get('GID', '') }}" required>
+            </div>
+            <div>
+                <label>Name</label>
+                <input type="text" name="name" maxlength="200" value="{{ form.get('name', '') }}" required>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div>
+                <label>Publisher</label>
+                <select name="PID" required>
+                    <option value="">-- Select a publisher --</option>
+                    {% for p in publishers %}
+                        <option value="{{ p.PID }}" {% if form.get('PID') == p.PID|string %}selected{% endif %}>{{ p.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label>Price</label>
+                <input type="number" name="price" min="0" step="0.01" value="{{ form.get('price', '') }}" required>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div>
+                <label>Release date (optional)</label>
+                <input type="date" name="release_date" value="{{ form.get('release_date', '') }}">
+            </div>
+            <div>
+                <label>Publish status</label>
+                <select name="publish_status" required>
+                    <option value="">-- Select a status --</option>
+                    {% for s in statuses %}
+                        <option value="{{ s }}" {% if form.get('publish_status') == s %}selected{% endif %}>{{ s }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <label>Description (optional)</label>
+        <textarea name="description" rows="3">{{ form.get('description', '') }}</textarea>
+
+        <button type="submit">Add Game</button>
+    </form>
+</div>
+
+<!-- SEARCH AND FILTER -->
+<div class="card">
+    <h2>Search and Filter</h2>
+
+    <form action="/games" method="GET">
+        <div class="form-row">
+            <div>
+                <label>Game name</label>
+                <input type="text" name="search" value="{{ search }}" placeholder="Part of the name">
+            </div>
+            <div>
+                <label>Publisher</label>
+                <select name="publisher">
+                    <option value="">All publishers</option>
+                    {% for p in publishers %}
+                        <option value="{{ p.PID }}" {% if publisher == p.PID|string %}selected{% endif %}>{{ p.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label>Status</label>
+                <select name="status">
+                    <option value="">All statuses</option>
+                    {% for s in statuses %}
+                        <option value="{{ s }}" {% if status == s %}selected{% endif %}>{{ s }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div>
+                <label>Min price</label>
+                <input type="text" name="min_price" value="{{ min_price }}" placeholder="0">
+            </div>
+            <div>
+                <label>Max price</label>
+                <input type="text" name="max_price" value="{{ max_price }}" placeholder="100">
+            </div>
+            <div class="form-buttons">
+                <button type="submit">Search</button>
+                <a class="button grey" href="/games">Clear</a>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- READ -->
+<div class="card">
+    <h2>Game List <span class="count">{{ games|length }} games</span></h2>
+
+    {% if games %}
+    <div class="table-box">
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Publisher</th>
+            <th class="right">Price</th>
+            <th>Release date</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+        {% for g in games %}
+        <tr>
+            <td>{{ g.GID }}</td>
+            <td><b>{{ g.name }}</b></td>
+            <td>{{ g.publisher }}</td>
+            <td class="right nowrap">{{ "%.2f"|format(g.price) }}</td>
+            <td class="nowrap">{{ g.release_date if g.release_date else "-" }}</td>
+            <td><span class="badge {{ g.publish_status|lower|replace(' ', '-') }}">{{ g.publish_status }}</span></td>
+            <td class="actions">
+                <!-- UPDATE -->
+                <a class="button small" href="/games/edit/{{ g.GID }}">Edit</a>
+
+                <!-- DELETE -->
+                <form action="/games/delete/{{ g.GID }}" method="POST"
+                      onsubmit="return confirm('Delete game {{ g.GID }}? This cannot be undone.')">
+                    <button class="small delete" type="submit">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    </div>
+    {% else %}
+        <p class="empty">No games found.</p>
+    {% endif %}
+</div>
+
+{% endblock %}
