@@ -58,12 +58,52 @@ VALUES
 
 
 -- =====================================================
--- Communities, Joins, Posts (Communities page - write your name here)
--- Add the sample data for your page below.
+-- Communities, Joins, Posts (Communities page - Mervan Temel)
 -- =====================================================
 
+-- Community 6 has no members, posts or games, so it can be deleted
+-- without changing other records.
+INSERT INTO Communities (CID, creator_UID, name, description)
+VALUES
+  (1, 1, 'Starfall Strategists',    'Fleet builds, map control and turn-order tricks for Starfall Tactics.'),
+  (2, 2, 'Cozy Farmers',            'Crop calendars, farm layouts and relaxing puzzle breaks.'),
+  (3, 4, 'Speed Demons',            'Racing setups, track times and weekly time-trial challenges.'),
+  (4, 3, 'Shadow Harbor Explorers', 'Maps, side quests and boss tips for Shadow Harbor.'),
+  (5, 5, 'Indie Corner',            'Short indie games worth playing on a weekend.'),
+  (6, 6, 'Iron Valley Planners',    NULL);
 
+-- Members of each community. The creator joins as Owner.
+INSERT INTO Joins (UID, CID, role, join_date)
+VALUES
+  (1, 1, 'Owner',     '2025-02-02 10:00:00'),
+  (5, 1, 'Moderator', '2025-07-02 18:30:00'),
+  (3, 1, 'Member',    '2025-05-11 21:15:00'),
+  (2, 2, 'Owner',     '2025-02-16 09:00:00'),
+  (5, 2, 'Member',    '2025-07-03 13:45:00'),
+  (7, 2, 'Member',    '2026-01-04 11:20:00'),
+  (4, 3, 'Owner',     '2025-06-21 16:00:00'),
+  (2, 3, 'Member',    '2025-08-09 20:10:00'),
+  (6, 3, 'Member',    '2025-09-01 19:40:00'),
+  (3, 4, 'Owner',     '2025-04-03 22:30:00'),
+  (1, 4, 'Member',    '2025-03-12 17:05:00'),
+  (5, 5, 'Owner',     '2025-07-05 12:00:00'),
+  (7, 5, 'Member',    '2026-01-05 08:50:00');
 
--- =====================================================
--- Other tables used by your page (write your name here)
--- =====================================================
+-- Games talked about in each community
+INSERT INTO Discusses (CID, GID)
+VALUES
+  (1, 1), (1, 8),
+  (2, 2), (2, 9),
+  (3, 4), (3, 11),
+  (4, 3),
+  (5, 7), (5, 9), (5, 12);
+
+-- Posts 1, 2 and 3 are the posts that the MongoDB comments refer to
+-- (see seed_comments.py). Each author is a member of the community.
+INSERT INTO Posts (postID, author_UID, CID, title, content, created_at, edited_at)
+VALUES
+  (1, 1, 1, 'First impressions', 'Just finished the first campaign of Starfall Tactics. What stood out to you?', '2026-11-30 12:00:00', NULL),
+  (2, 2, 3, 'Co-op weekend',     'Who wants to race together this weekend? Saturday evening works for me.',     '2026-11-30 12:30:00', NULL),
+  (3, 3, 4, 'New player tips',   'Share your favourite tip for players starting Shadow Harbor.',                 '2026-11-30 13:00:00', '2026-11-30 13:20:00'),
+  (4, 2, 2, 'Best autumn crops', 'Pumpkins or corn? Post your autumn farm layout.',                              '2026-12-02 09:10:00', NULL),
+  (5, 4, 3, 'Track times thread','Post your best lap on Frost Peak. Current record: 1:42.3.',                    '2026-12-03 20:45:00', NULL);

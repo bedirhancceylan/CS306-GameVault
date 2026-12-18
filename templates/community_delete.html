@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Delete Community - GameVault{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>Delete Community {{ community.CID }}?</h1>
+        <p>Please check what will change before you confirm.</p>
+    </div>
+</div>
+
+<div class="card">
+    <h2>{{ community.name }}</h2>
+    <p class="muted">Created by {{ community.creator }}</p>
+
+    <ul class="delete-summary">
+        <li>The community <b>{{ community.name }}</b> will be removed.</li>
+        <li>{{ community.members }} {{ 'membership' if community.members == 1 else 'memberships' }} (Joins) will be removed.</li>
+        <li>{{ community.game_count }} game {{ 'link' if community.game_count == 1 else 'links' }} (Discusses) will be removed.</li>
+        <li>{{ community.posts }} {{ 'post' if community.posts == 1 else 'posts' }} will be kept without a community, so their comments stay.</li>
+    </ul>
+    <p><b>This cannot be undone.</b></p>
+
+    <form action="/communities/delete/{{ community.CID }}" method="POST">
+        <input type="hidden" name="confirm" value="yes">
+        <button class="delete" type="submit">Yes, delete this community</button>
+        <a class="button grey" href="/communities">Cancel</a>
+    </form>
+</div>
+
+{% endblock %}

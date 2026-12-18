@@ -1,0 +1,25 @@
+{
+  "queries": {
+    "community": {
+      "sql": "SELECT * FROM Communities WHERE CID = %s",
+      "params": [
+        7
+      ]
+    },
+    "same_name": {
+      "sql": "SELECT CID, name FROM Communities WHERE LOWER(name) = LOWER(%s)",
+      "params": [
+        "speed demons"
+      ]
+    }
+  },
+  "results": {
+    "community": [],
+    "same_name": [
+      {
+        "CID": 3,
+        "name": "Speed Demons"
+      }
+    ]
+  }
+}
