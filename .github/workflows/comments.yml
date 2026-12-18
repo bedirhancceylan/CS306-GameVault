@@ -1,33 +1,44 @@
-name: Collect verified Comments evidence
+name: Comments integration
 on:
   push:
     branches: [qa/comments]
 permissions:
   contents: read
 jobs:
-  evidence:
-    if: github.actor == 'bedirhancceylan' && github.repository == 'bedirhancceylan/CS306-GameVault'
+  check:
     runs-on: ubuntu-24.04
-    timeout-minutes: 4
-    permissions:
-      actions: read
-      contents: write
+    timeout-minutes: 10
+    services:
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: f2dba5b4cb86daca2a0b73a42927c79453917165
-      - uses: actions/download-artifact@v4
+          persist-credentials: false
+      - name: Create a disposable MySQL database
+        run: |
+          sudo systemctl start mysql
+          mysql -uroot -proot -e 'CREATE DATABASE gamevault'
+          mysql -uroot -proot gamevault < sql/Group48_phase2.sql
+          mysql -uroot -proot gamevault < sql/seed.sql
+      - name: Check installation and database availability
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install -r requirements.txt playwright
+          .venv/bin/python -c "from app import client; print(client.admin.command('ping'))"
+      - name: Run comments tests
+        if: hashFiles('tests/test_comments.py') != ''
+        env:
+          MYSQL_PASSWORD: root
+          GAMEVAULT_TEST: '1'
+        run: |
+          .venv/bin/python -m unittest discover -s tests -v
+          .venv/bin/python -m playwright install chromium
+          .venv/bin/python -m tests.capture_comments
+      - uses: actions/upload-artifact@v4
+        if: success() && hashFiles('docs/comments/*.png') != ''
         with:
           name: comments-evidence
-          path: docs/comments
-          run-id: 50240573771
-          github-token: ${{ github.token }}
-      - name: Preserve only the reviewed run's images and database reads on a separate branch
-        run: |
-          test "$(ls docs/comments/*.png | wc -l)" -eq 6
-          test "$(ls docs/comments/*.json | wc -l)" -eq 6
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -f docs/comments/*.png docs/comments/*.json
-          git commit -m 'Archive Chromium and MongoDB evidence from run 50240573771'
-          git push origin HEAD:refs/heads/qa/comments-evidence-50240573771
+          path: docs/comments/
