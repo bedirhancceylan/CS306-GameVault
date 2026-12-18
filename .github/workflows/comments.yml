@@ -1,0 +1,43 @@
+name: Comments integration
+on:
+  push:
+    branches: [qa/comments]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Create a disposable MySQL database
+        run: |
+          sudo systemctl start mysql
+          mysql -uroot -proot -e 'CREATE DATABASE gamevault'
+          mysql -uroot -proot gamevault < sql/Group48_phase2.sql
+          mysql -uroot -proot gamevault < sql/seed.sql
+      - name: Check installation and database availability
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install -r requirements.txt playwright
+          .venv/bin/python -c "from app import client; print(client.admin.command('ping'))"
+      - name: Run comments tests
+        if: hashFiles('tests/test_comments.py') != ''
+        env:
+          MYSQL_PASSWORD: root
+        run: |
+          .venv/bin/python -m unittest discover -s tests -v
+          .venv/bin/python -m playwright install chromium
+          .venv/bin/python -m tests.capture_comments
+      - uses: actions/upload-artifact@v4
+        if: success() && hashFiles('docs/comments/*.png') != ''
+        with:
+          name: comments-evidence
+          path: docs/comments/
