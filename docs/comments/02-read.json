@@ -1,0 +1,68 @@
+[
+  {
+    "_id": {
+      "$oid": "306048000000000000000005"
+    },
+    "comment": "Try the training area first.",
+    "created_at": {
+      "$date": "2026-12-01T17:05:00Z"
+    },
+    "postID": 3,
+    "username": "pixelmaster"
+  },
+  {
+    "_id": {
+      "$oid": "306048000000000000000004"
+    },
+    "comment": "I can join after eight.",
+    "created_at": {
+      "$date": "2026-12-01T17:04:00Z"
+    },
+    "postID": 2,
+    "username": "shadowfox"
+  },
+  {
+    "_id": {
+      "$oid": "306048000000000000000003"
+    },
+    "comment": "The tutorial helped me learn the controls.",
+    "created_at": {
+      "$date": "2026-12-01T17:03:00Z"
+    },
+    "postID": 1,
+    "username": "nightowl"
+  },
+  {
+    "_id": {
+      "$oid": "306048000000000000000002"
+    },
+    "comment": "Save your progress before the first boss.",
+    "created_at": {
+      "$date": "2026-12-01T17:02:00Z"
+    },
+    "postID": 3,
+    "username": "nightowl"
+  },
+  {
+    "_id": {
+      "$oid": "306048000000000000000001"
+    },
+    "comment": "Count me in for Saturday!",
+    "created_at": {
+      "$date": "2026-12-01T17:01:00Z"
+    },
+    "postID": 2,
+    "username": "pixelmaster"
+  },
+  {
+    "_id": {
+      "$oid": "306048000000000000000000"
+    },
+    "comment": "The opening soundtrack is excellent.",
+    "created_at": {
+      "$date": "2026-12-01T17:00:00Z"
+    },
+    "postID": 1,
+    "username": "shadowfox"
+  }
+]
