@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: e2ad74eb45caf53fc739e7b4775e69a6d8d4574b
+          ref: f2dba5b4cb86daca2a0b73a42927c79453917165
       - uses: actions/download-artifact@v4
         with:
           name: comments-evidence
