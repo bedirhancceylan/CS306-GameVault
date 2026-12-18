@@ -4,9 +4,10 @@ from datetime import datetime
 from flask import Flask, render_template, request, redirect, flash
 import mysql.connector
 from pymongo import MongoClient
+from comments_page import register_comments
 
 app = Flask(__name__)
-app.secret_key = "cs306-group48"  # needed for flash messages
+app.secret_key = os.environ.get("FLASK_SECRET_KEY") or os.urandom(32)
 
 
 # -----------------------------------------------------
@@ -26,7 +27,7 @@ def get_mysql():
 # -----------------------------------------------------
 # MongoDB connection (same as Recitation 10)
 # -----------------------------------------------------
-client = MongoClient("mongodb://localhost:27017/")
+client = MongoClient("mongodb://localhost:27017/", serverSelectionTimeoutMS=3000)
 mongo_db = client["gamevault"]
 comments = mongo_db["comments"]
 
@@ -300,14 +301,10 @@ def communities():
 
 
 # =====================================================
-# COMMENTS PAGE (MongoDB) - write your name here
-# Use the "comments" collection defined at the top of this file.
-# Add the Create, Read, Update and Delete routes for this page below.
+# COMMENTS PAGE (MongoDB) - Bedirhan Ceylan
 # =====================================================
 
-@app.route("/comments")
-def comments_page():
-    return render_template("comments.html")
+register_comments(app, get_mysql, comments)
 
 
 if __name__ == "__main__":

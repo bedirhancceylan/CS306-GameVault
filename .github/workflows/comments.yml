@@ -32,6 +32,7 @@ jobs:
         if: hashFiles('tests/test_comments.py') != ''
         env:
           MYSQL_PASSWORD: root
+          GAMEVAULT_TEST: '1'
         run: |
           .venv/bin/python -m unittest discover -s tests -v
           .venv/bin/python -m playwright install chromium
