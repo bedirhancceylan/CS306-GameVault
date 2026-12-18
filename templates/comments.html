@@ -1,13 +1,95 @@
 {% extends "base.html" %}
-
-{% block title %}Comments - GameVault{% endblock %}
-
+{% block title %}Comments · GameVault{% endblock %}
 {% block content %}
-
-<h1>Comments</h1>
-
-<div class="card">
-    <p>This page has not been implemented yet.</p>
+<div class="page-header">
+    <div>
+        <h1>Comments</h1>
+        <p>Manage replies to community posts.</p>
+    </div>
+    <span class="badge coming-soon">MongoDB</span>
 </div>
 
+{% macro post_options(selected) %}
+    {% for pid, title in posts.items() %}
+        <option value="{{ pid }}" {% if pid|string == selected|string %}selected{% endif %}>#{{ pid }} · {{ title }}</option>
+    {% endfor %}
+{% endmacro %}
+
+{% if available and posts %}
+<section class="card">
+    <h2>{{ 'Edit comment' if current else 'New comment' }}</h2>
+    <form method="post" action="{{ url_for('save_comment', action='edit', cid=current._id) if current else url_for('save_comment') }}">
+        <input type="hidden" name="token" value="{{ token }}">
+        <div class="form-row">
+            <div>
+                <label for="post">Community post</label>
+                <select id="post" name="postID" required>
+                    <option value="">Select a post</option>
+                    {{ post_options(current.postID if current else post) }}
+                </select>
+            </div>
+            <div>
+                <label for="username">Username</label>
+                <input id="username" name="username" required maxlength="80" value="{{ current.username if current else '' }}">
+            </div>
+        </div>
+        <label for="body">Comment</label>
+        <textarea id="body" name="comment" rows="2" maxlength="1000" required placeholder="Write a reply…">{{ current.comment if current else '' }}</textarea>
+        <button type="submit">{{ 'Save changes' if current else 'Add comment' }}</button>
+        {% if current %}<a class="button grey" href="{{ url_for('comments_page') }}">Cancel</a>{% endif %}
+    </form>
+</section>
+{% elif not available %}
+    <a class="button grey" href="{{ url_for('comments_page') }}">Reload comments</a>
+{% else %}
+    <p class="card">No posts yet. Load the sample data or add a post to start commenting.</p>
+{% endif %}
+
+{% if available %}
+<section class="card">
+    <h2>Discussion <span class="count">{{ rows|length }} {{ 'result' if rows|length == 1 else 'results' }}</span></h2>
+    <form method="get" class="form-row" action="{{ url_for('comments_page') }}">
+        <div>
+            <label for="q">Search</label>
+            <input type="search" name="q" id="q" maxlength="100" placeholder="Username or comment" value="{{ term }}">
+        </div>
+        <div>
+            <label for="filter">Filter by post</label>
+            <select id="filter" name="postID">
+                <option value="">All posts</option>
+                {{ post_options(post) }}
+            </select>
+        </div>
+        <div class="form-buttons">
+            <button type="submit">Search</button>
+            <a class="button grey" href="{{ url_for('comments_page') }}">Reset</a>
+        </div>
+    </form>
+    <div class="table-box">
+        <table class="comments-table">
+            <thead><tr><th>Author</th><th>Post</th><th>Comment</th><th>Created (UTC)</th><th>Actions</th></tr></thead>
+            <tbody>
+            {% for row in rows %}
+                <tr>
+                    <td><strong>{{ row.username }}</strong></td>
+                    <td>#{{ row.postID }} · {{ posts.get(row.postID, 'Post unavailable') }}</td>
+                    <td class="reply">{{ row.comment }}{% if row.edited_at %} <small>(edited)</small>{% endif %}</td>
+                    <td class="nowrap">{{ row.created_at.strftime('%d %b %Y') }}<br>{{ row.created_at.strftime('%H:%M') }}</td>
+                    <td class="actions">
+                        <a class="button small" href="{{ url_for('comments_page', edit=row._id) }}">Edit</a>
+                        <form method="post" action="{{ url_for('save_comment', action='delete', cid=row._id) }}"
+                              onsubmit="return confirm('Delete this comment permanently?')">
+                            <input type="hidden" name="token" value="{{ token }}">
+                            <button class="small delete" type="submit">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="5" class="empty">No comments found. Try another search or reset the filters.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
 {% endblock %}

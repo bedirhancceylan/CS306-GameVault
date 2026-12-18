@@ -276,3 +276,9 @@ footer {
     font-size: 13px;
     padding: 20px;
 }
+
+.comments-table { margin-top: 14px; }
+.comments-table td { overflow-wrap: anywhere; max-width: 230px; }
+.comments-table .reply { white-space: pre-wrap; width: 32%; line-height: 1.45; }
+.comments-table small { color: #64748b; }
+.comments-table .actions a { margin-right: 4px; }
