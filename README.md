@@ -102,6 +102,12 @@ The browser sends requests to Flask (`app.py`). For the MySQL pages, Flask runs 
 | _name_ | Communities | MySQL | _(to be completed)_ |
 | Bedirhan Ceylan | Comments | MongoDB + MySQL post lookup | Comment CRUD, search and filtering, validation, deletion confirmation, seed script, integration tests and browser evidence. |
 
+### Games verification
+
+Open [Games](http://127.0.0.1:5000/games). Add a game with the form at the top, search and filter with the form in the middle, and use the Edit and Delete buttons in the list. To check the underlying records, run `SELECT * FROM Games;` on the `gamevault` database in MySQL Workbench.
+
+[See six test cases, screenshots and MySQL results](docs/games.md).
+
 ### Comments verification
 
 Open [Comments](http://127.0.0.1:5000/comments). Use the post dropdown to choose an existing MySQL post. Search matches a literal substring of the author or comment regardless of case. The post filter narrows those matches. Reset clears both fields. To check the underlying records, refresh `gamevault.comments` in MongoDB Compass.
