@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block title %}Communities - GameVault{% endblock %}
+
+{% macro game_checkboxes(selected) %}
+    <div class="checks">
+        {% for g in games %}
+            <label class="check">
+                <input type="checkbox" name="games" value="{{ g.GID }}" {% if g.GID|string in selected %}checked{% endif %}>
+                {{ g.name }}
+            </label>
+        {% endfor %}
+    </div>
+{% endmacro %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>Communities</h1>
+        <p>Manage the player communities stored in the MySQL database.</p>
+    </div>
+</div>
+
+<!-- CREATE -->
+<div class="card">
+    <h2>Add a Community</h2>
+
+    <form action="/communities/add" method="POST">
+        <div class="form-row">
+            <div>
+                <label for="cid">Community ID</label>
+                <input id="cid" type="number" name="CID" min="1" max="2147483647" value="{{ form.get('CID', '') }}" required>
+            </div>
+            <div>
+                <label for="name">Name</label>
+                <input id="name" type="text" name="name" maxlength="200" value="{{ form.get('name', '') }}" required>
+            </div>
+            <div>
+                <label for="creator">Created by</label>
+                <select id="creator" name="creator_UID" required>
+                    <option value="">-- Select a user --</option>
+                    {% for u in users %}
+                        <option value="{{ u.UID }}" {% if form.get('creator_UID') == u.UID|string %}selected{% endif %}>{{ u.nickname }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <label for="description">Description (optional)</label>
+        <textarea id="description" name="description" rows="3" maxlength="2000">{{ form.get('description', '') }}</textarea>
+
+        <label>Games discussed (optional)</label>
+        {{ game_checkboxes(selected_games) }}
+
+        <button type="submit">Add Community</button>
+    </form>
+</div>
+
+<!-- SEARCH AND FILTER -->
+<div class="card">
+    <h2>Search and Filter</h2>
+
+    <form action="/communities" method="GET">
+        <div class="form-row">
+            <div>
+                <label for="search">Name or description</label>
+                <input id="search" type="text" name="search" maxlength="100" value="{{ search }}" placeholder="Part of the name or description">
+            </div>
+            <div>
+                <label for="f-creator">Created by</label>
+                <select id="f-creator" name="creator">
+                    <option value="">All users</option>
+                    {% for u in users %}
+                        <option value="{{ u.UID }}" {% if creator == u.UID|string %}selected{% endif %}>{{ u.nickname }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="f-game">Discusses game</label>
+                <select id="f-game" name="game">
+                    <option value="">All games</option>
+                    {% for g in games %}
+                        <option value="{{ g.GID }}" {% if game == g.GID|string %}selected{% endif %}>{{ g.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div>
+                <label for="min-members">Min members</label>
+                <input id="min-members" type="text" name="min_members" value="{{ min_members }}" placeholder="0">
+            </div>
+            <div>
+                <label for="sort">Sort by</label>
+                <select id="sort" name="sort">
+                    <option value="id" {% if sort == 'id' %}selected{% endif %}>ID</option>
+                    <option value="name" {% if sort == 'name' %}selected{% endif %}>Name</option>
+                    <option value="members" {% if sort == 'members' %}selected{% endif %}>Most members</option>
+                </select>
+            </div>
+            <div class="form-buttons">
+                <button type="submit">Search</button>
+                <a class="button grey" href="/communities">Clear</a>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- READ -->
+<div class="card">
+    <h2>Community List <span class="count">{{ communities|length }} {{ 'community' if communities|length == 1 else 'communities' }}</span></h2>
+
+    {% if communities %}
+    <div class="table-box">
+    <table class="communities-table">
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Created by</th>
+            <th class="right">Members</th>
+            <th class="right">Posts</th>
+            <th>Games discussed</th>
+            <th>Actions</th>
+        </tr>
+        {% for c in communities %}
+        <tr>
+            <td>{{ c.CID }}</td>
+            <td>
+                <b>{{ c.name }}</b>
+                {% if c.description %}<div class="muted">{{ c.description }}</div>{% endif %}
+            </td>
+            <td>{{ c.creator }}</td>
+            <td class="right">{{ c.members }}</td>
+            <td class="right">{{ c.posts }}</td>
+            <td>{{ c.games if c.games else "-" }}</td>
+            <td class="actions">
+                <!-- UPDATE -->
+                <a class="button small" href="/communities/edit/{{ c.CID }}">Edit</a>
+
+                <!-- DELETE (asks for confirmation on the next page) -->
+                <a class="button small delete" href="/communities/delete/{{ c.CID }}">Delete</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    </div>
+    {% else %}
+        <p class="empty">No communities found.</p>
+    {% endif %}
+</div>
+
+{% endblock %}

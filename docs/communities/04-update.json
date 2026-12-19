@@ -1,0 +1,38 @@
+{
+  "queries": {
+    "community": {
+      "sql": "SELECT * FROM Communities WHERE CID = %s",
+      "params": [
+        7
+      ]
+    },
+    "discusses": {
+      "sql": "SELECT D.CID, D.GID, G.name FROM Discusses D, Games G WHERE D.GID = G.GID AND D.CID = %s ORDER BY D.GID",
+      "params": [
+        7
+      ]
+    }
+  },
+  "results": {
+    "community": [
+      {
+        "CID": 7,
+        "creator_UID": 7,
+        "name": "Puzzle Lab Solvers",
+        "description": "Hints for Puzzle Lab and other short indie games."
+      }
+    ],
+    "discusses": [
+      {
+        "CID": 7,
+        "GID": 9,
+        "name": "Puzzle Lab"
+      },
+      {
+        "CID": 7,
+        "GID": 12,
+        "name": "Desert Runner"
+      }
+    ]
+  }
+}
