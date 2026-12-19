@@ -107,6 +107,11 @@ The browser sends requests to Flask (`app.py`). For the MySQL pages, Flask runs 
 Open [Communities](http://127.0.0.1:5000/communities). The list shows each community with its creator, member count (`Joins`), post count (`Posts`) and discussed games (`Discusses`). Search matches part of the name or description regardless of case. The creator, game and minimum-members filters narrow the results, and Clear resets them. Delete opens a confirmation page. To check the records, run `SELECT * FROM Communities;` in MySQL Workbench.
 
 [See six test cases, screenshots and MySQL results](docs/communities.md).
+### Games verification
+
+Open [Games](http://127.0.0.1:5000/games). Add a game with the form at the top, search and filter with the form in the middle, and use the Edit and Delete buttons in the list. To check the underlying records, run `SELECT * FROM Games;` on the `gamevault` database in MySQL Workbench.
+
+[See six test cases, screenshots and MySQL results](docs/games.md).
 
 ### Comments verification
 
