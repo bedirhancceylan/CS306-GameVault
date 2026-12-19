@@ -42,7 +42,7 @@ The browser sends requests to Flask (`app.py`). For the MySQL pages, Flask runs 
 | Page | URL | Database |
 | --- | --- | --- |
 | Games | `/games` (add, list, search, filter, delete), `/games/edit/<id>` | MySQL |
-| Communities | `/communities` | MySQL |
+| Communities | `/communities` (add, list, search, filter, sort), `/communities/edit/<id>`, `/communities/delete/<id>` (confirmation) | MySQL |
 | Comments | `/comments` | MongoDB |
 
 ### Setup instructions
@@ -99,9 +99,14 @@ The browser sends requests to Flask (`app.py`). For the MySQL pages, Flask runs 
 | Member | Page | Database | Work |
 | --- | --- | --- | --- |
 | Alp Pişkin | Games | MySQL | Add, list, search and filter (name, publisher, status, price range), edit and delete games, with input checks and error messages. Also the common app setup (`app.py` connections, `base.html` menu and messages, `style.css` theme) and the sample data for Users, Publishers, Games and Purchases. |
-| _name_ | Communities | MySQL | _(to be completed)_ |
+| Mervan Temel | Communities | MySQL | Add, list, search (name or description) and filter (creator, discussed game, minimum members) communities, sort the list, edit a community and the games it discusses, and delete it after a confirmation page that shows the affected memberships, game links and posts. Input checks and error/success messages. Sample data for Communities, Joins, Discusses and Posts (posts 1, 2 and 3 are used by the comments). Integration tests and browser evidence. |
 | Bedirhan Ceylan | Comments | MongoDB + MySQL post lookup | Comment CRUD, search and filtering, validation, deletion confirmation, seed script, integration tests and browser evidence. |
 
+### Communities verification
+
+Open [Communities](http://127.0.0.1:5000/communities). The list shows each community with its creator, member count (`Joins`), post count (`Posts`) and discussed games (`Discusses`). Search matches part of the name or description regardless of case. The creator, game and minimum-members filters narrow the results, and Clear resets them. Delete opens a confirmation page. To check the records, run `SELECT * FROM Communities;` in MySQL Workbench.
+
+[See six test cases, screenshots and MySQL results](docs/communities.md).
 ### Games verification
 
 Open [Games](http://127.0.0.1:5000/games). Add a game with the form at the top, search and filter with the form in the middle, and use the Edit and Delete buttons in the list. To check the underlying records, run `SELECT * FROM Games;` on the `gamevault` database in MySQL Workbench.

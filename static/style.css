@@ -282,3 +282,22 @@ footer {
 .comments-table .reply { white-space: pre-wrap; width: 32%; line-height: 1.45; }
 .comments-table small { color: #64748b; }
 .comments-table .actions a { margin-right: 4px; }
+
+/* Communities page */
+.muted { color: #64748b; font-size: 13px; margin-top: 4px; }
+.communities-table td { max-width: 320px; overflow-wrap: anywhere; }
+.checks {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 4px 16px;
+    margin: 6px 0;
+}
+label.check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: normal;
+    margin: 0;
+}
+label.check input { width: auto; margin: 4px 0; }
+.delete-summary { line-height: 1.8; }

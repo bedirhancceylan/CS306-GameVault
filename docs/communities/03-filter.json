@@ -1,0 +1,31 @@
+{
+  "queries": {
+    "communities": {
+      "sql": "SELECT C.CID, C.name, U.nickname AS creator, (SELECT COUNT(*) FROM Joins J WHERE J.CID = C.CID) AS members, (SELECT COUNT(*) FROM Posts P WHERE P.CID = C.CID) AS posts, (SELECT GROUP_CONCAT(G.name ORDER BY G.name SEPARATOR ', ') FROM Discusses D, Games G WHERE D.CID = C.CID AND D.GID = G.GID) AS games FROM Communities C, Users U WHERE C.creator_UID = U.UID AND (C.name LIKE %s OR C.description LIKE %s) AND EXISTS (SELECT * FROM Discusses D WHERE D.CID = C.CID AND D.GID = 9) ORDER BY C.CID",
+      "params": [
+        "%PUZZLE%",
+        "%PUZZLE%"
+      ]
+    }
+  },
+  "results": {
+    "communities": [
+      {
+        "CID": 2,
+        "name": "Cozy Farmers",
+        "creator": "pixelmaster",
+        "members": 3,
+        "posts": 1,
+        "games": "Pixel Farm Story, Puzzle Lab"
+      },
+      {
+        "CID": 7,
+        "name": "Puzzle Solvers",
+        "creator": "luckycat",
+        "members": 0,
+        "posts": 0,
+        "games": "Puzzle Lab"
+      }
+    ]
+  }
+}
