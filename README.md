@@ -1,4 +1,4 @@
-# GameVault
+# CS306 — GameVault
 
 **CS306 Database Systems · Group 48 · Fall 2026**
 
