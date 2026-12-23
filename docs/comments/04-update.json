@@ -1,0 +1,16 @@
+[
+  {
+    "_id": {
+      "$oid": "6b24d33dd94ea685a79b53e7"
+    },
+    "postID": 1,
+    "username": "demo_cedar48",
+    "comment": "Lobby opens at 20:00 UTC.",
+    "created_at": {
+      "$date": "2026-12-18T06:31:25.847Z"
+    },
+    "edited_at": {
+      "$date": "2026-12-18T06:31:26.264Z"
+    }
+  }
+]

@@ -1,0 +1,34 @@
+{
+  "queries": {
+    "community": {
+      "sql": "SELECT * FROM Communities WHERE CID = %s",
+      "params": [
+        7
+      ]
+    },
+    "discusses": {
+      "sql": "SELECT D.CID, D.GID, G.name FROM Discusses D, Games G WHERE D.GID = G.GID AND D.CID = %s ORDER BY D.GID",
+      "params": [
+        7
+      ]
+    },
+    "cancelled_community_3": {
+      "sql": "SELECT * FROM Communities WHERE CID = %s",
+      "params": [
+        3
+      ]
+    }
+  },
+  "results": {
+    "community": [],
+    "discusses": [],
+    "cancelled_community_3": [
+      {
+        "CID": 3,
+        "creator_UID": 4,
+        "name": "Speed Demons",
+        "description": "Racing setups, track times and weekly time-trial challenges."
+      }
+    ]
+  }
+}

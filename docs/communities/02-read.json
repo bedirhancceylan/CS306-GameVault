@@ -1,0 +1,60 @@
+{
+  "queries": {
+    "communities": {
+      "sql": "SELECT C.CID, C.name, U.nickname AS creator, (SELECT COUNT(*) FROM Joins J WHERE J.CID = C.CID) AS members, (SELECT COUNT(*) FROM Posts P WHERE P.CID = C.CID) AS posts, (SELECT GROUP_CONCAT(G.name ORDER BY G.name SEPARATOR ', ') FROM Discusses D, Games G WHERE D.CID = C.CID AND D.GID = G.GID) AS games FROM Communities C, Users U WHERE C.creator_UID = U.UID ORDER BY C.CID",
+      "params": []
+    }
+  },
+  "results": {
+    "communities": [
+      {
+        "CID": 1,
+        "name": "Starfall Strategists",
+        "creator": "shadowfox",
+        "members": 3,
+        "posts": 1,
+        "games": "Iron Valley, Starfall Tactics"
+      },
+      {
+        "CID": 2,
+        "name": "Cozy Farmers",
+        "creator": "pixelmaster",
+        "members": 3,
+        "posts": 1,
+        "games": "Pixel Farm Story, Puzzle Lab"
+      },
+      {
+        "CID": 3,
+        "name": "Speed Demons",
+        "creator": "redknight",
+        "members": 3,
+        "posts": 2,
+        "games": "Frost Peak Racing, Neon Drift"
+      },
+      {
+        "CID": 4,
+        "name": "Shadow Harbor Explorers",
+        "creator": "nightowl",
+        "members": 2,
+        "posts": 1,
+        "games": "Shadow Harbor"
+      },
+      {
+        "CID": 5,
+        "name": "Indie Corner",
+        "creator": "stargazer",
+        "members": 2,
+        "posts": 0,
+        "games": "Desert Runner, Puzzle Lab, Sky Couriers"
+      },
+      {
+        "CID": 6,
+        "name": "Iron Valley Planners",
+        "creator": "ironclad",
+        "members": 0,
+        "posts": 0,
+        "games": null
+      }
+    ]
+  }
+}
